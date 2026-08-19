@@ -1,0 +1,22 @@
+# Render.com 部署配置（免费版即可）
+# 部署方式：把本目录推到 GitHub，在 Render 新建 Blueprint 选择此文件，
+# 或在 Render 新建 Web Service，Build Command 留空、Start Command 填 node server.js。
+services:
+  - type: web
+    name: teen-net-measure
+    runtime: node
+    plan: free
+    buildCommand: "echo ok"
+    startCommand: "node server.js"
+    healthCheckPath: "/"
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: FEISHU_APP_ID
+        sync: false
+      - key: FEISHU_APP_SECRET
+        sync: false
+      - key: FEISHU_APP_TOKEN
+        sync: false
+      - key: FEISHU_TABLE_ID
+        sync: false

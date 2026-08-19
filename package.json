@@ -1,0 +1,14 @@
+{
+  "name": "teen-net-measure",
+  "version": "1.0.0",
+  "description": "青少年网络使用测评 · 飞书多维表格存储版（纯 Node，零依赖）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "node setup-bitable.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "license": "UNLICENSED"
+}

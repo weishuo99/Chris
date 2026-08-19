@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="青少年网络使用测评（自研筛查工具），评估网络依赖程度、戒断反应与功能损害。结果仅供参考，不构成临床诊断。">
+<title>青少年网络使用测评 · 破茧而出</title>
+<style>
+  :root{
+    --brand:#1A563A;            /* 主色·深绿 */
+    --brand-2:#2E7D54;
+    --brand-soft:#E7F0EA;
+    --gold:#D48B2C;             /* 辅色·金橙 */
+    --gold-soft:#FBF1E0;
+    --bg:#F7F9F8;
+    --card:#FFFFFF;
+    --ink:#1F2A24;
+    --ink-2:#5A6B60;
+    --ink-3:#8AA095;
+    --line:#E3EAE5;
+    --danger:#C2493F;
+    --ok:#2E7D54;
+    --warn:#B7791F;
+    --radius:14px;
+    --shadow:0 2px 10px rgba(26,86,58,.06), 0 10px 30px rgba(26,86,58,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Segoe UI",sans-serif;
+    background:
+      radial-gradient(1200px 500px at 80% -10%, rgba(212,139,44,.10), transparent 60%),
+      radial-gradient(900px 460px at -10% 20%, rgba(26,86,58,.08), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-size:16px;
+    line-height:1.65;
+    min-height:100vh;
+    padding:20px 16px 60px;
+  }
+  .app{max-width:720px;margin:0 auto;}
+
+  /* ===== 通用 ===== */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:26px 24px;
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:none;cursor:pointer;font-size:16px;font-weight:600;
+    padding:14px 28px;border-radius:999px;transition:transform .12s,box-shadow .2s,background .2s;
+    font-family:inherit;text-decoration:none;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 6px 18px rgba(26,86,58,.28);}
+  .btn-primary:hover{background:var(--brand-2);}
+  .btn-gold{background:var(--gold);color:#fff;box-shadow:0 6px 18px rgba(212,139,44,.30);}
+  .btn-ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand);}
+  .btn-block{width:100%;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+  .muted{color:var(--ink-2);font-size:14px;}
+  .fadein{animation:fadein .45s ease both;}
+  @keyframes fadein{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+  /* ===== 头部品牌 ===== */
+  .topbar{display:flex;align-items:center;gap:12px;margin:6px 0 22px;}
+  .logo{
+    width:44px;height:44px;border-radius:12px;flex:none;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 12px rgba(26,86,58,.30);
+    position:relative;overflow:hidden;
+  }
+  .logo::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(60px 30px at 30% 20%, rgba(255,255,255,.35), transparent 60%);}
+  .logo span{color:#fff;font-size:19px;font-weight:800;letter-spacing:1px;position:relative;z-index:1;}
+  .brand-name{font-size:15px;font-weight:700;color:var(--brand);letter-spacing:.5px;}
+  .brand-sub{font-size:12px;color:var(--ink-3);margin-top:-2px;}
+
+  /* ===== 封面 ===== */
+  .hero{text-align:center;padding:38px 24px 30px;}
+  .hero .crown{color:var(--gold);font-size:34px;line-height:1;}
+  .hero h1{font-size:25px;font-weight:800;letter-spacing:1px;margin:14px 0 4px;color:var(--ink);}
+  .hero .en{font-size:13px;color:var(--ink-3);letter-spacing:.5px;font-weight:500;}
+  .hero .desc{font-size:15px;color:var(--ink-2);margin-top:12px;max-width:480px;margin-left:auto;margin-right:auto;}
+  .hero .rule{display:inline-block;margin-top:16px;font-size:12px;color:var(--brand);
+    background:var(--brand-soft);border:1px solid rgba(26,86,58,.15);padding:5px 14px;border-radius:999px;font-weight:600;}
+  .meta-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px;}
+  .meta{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left;}
+  .meta b{display:block;font-size:20px;color:var(--brand);font-weight:800;letter-spacing:.5px;}
+  .meta span{font-size:12.5px;color:var(--ink-2);}
+  .cta{margin-top:28px;}
+
+  /* ===== 步骤标题 ===== */
+  .step-head{margin-bottom:20px;}
+  .step-tag{display:inline-block;font-size:12px;font-weight:700;color:var(--gold);background:var(--gold-soft);
+    border:1px solid rgba(212,139,44,.25);padding:4px 12px;border-radius:999px;margin-bottom:10px;}
+  .step-head h2{font-size:21px;font-weight:800;letter-spacing:.5px;}
+  .step-head p{font-size:14px;color:var(--ink-2);margin-top:6px;}
+
+  /* ===== 指导语 ===== */
+  .notice{border-left:4px solid var(--gold);background:var(--gold-soft);border-radius:0 12px 12px 0;
+    padding:14px 16px;font-size:14px;color:#7a5a1e;margin-bottom:18px;}
+  .olist{counter-reset:li;list-style:none;}
+  .olist li{counter-increment:li;position:relative;padding:9px 0 9px 36px;font-size:15px;color:var(--ink);}
+  .olist li::before{content:counter(li);position:absolute;left:0;top:9px;width:24px;height:24px;
+    background:var(--brand-soft);color:var(--brand);border-radius:50%;font-size:13px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;}
+  .lock-note{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px dashed var(--line);
+    border-radius:12px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);margin-top:16px;}
+  .lock-note svg{flex:none;margin-top:2px;}
+
+  /* ===== 表单 ===== */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .field label{display:block;font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+  .field input,.field select{
+    width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;
+    font-size:15px;font-family:inherit;background:var(--bg);color:var(--ink);outline:none;
+    transition:border .2s,box-shadow .2s,background .2s;-webkit-appearance:none;appearance:none;
+  }
+  .field input:focus,.field select:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(26,86,58,.10);}
+  .field select{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231A563A' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+  .radio-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .radio-chip{position:relative;flex:1;min-width:70px;}
+  .radio-chip input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;}
+  .radio-chip .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border:1.5px solid var(--line);border-radius:10px;padding:10px 6px;background:var(--bg);
+    font-size:14px;color:var(--ink);transition:all .15s;text-align:center;height:100%;}
+  .radio-chip .chip small{font-size:11px;color:var(--ink-3);}
+  .radio-chip input:checked + .chip{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:700;box-shadow:0 0 0 2px rgba(26,86,58,.15);}
+  .radio-chip input:checked + .chip small{color:var(--brand);}
+  .radio-chip input:focus-visible + .chip{outline:2px solid var(--gold);outline-offset:2px;}
+
+  /* ===== 答题 ===== */
+  .progress-wrap{margin:0 0 18px;}
+  .progress-info{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-2);margin-bottom:8px;}
+  .progress-info b{color:var(--brand);}
+  .bar{height:8px;background:#E7ECE8;border-radius:99px;overflow:hidden;}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--gold));
+    border-radius:99px;transition:width .35s ease;}
+  .dim-block{margin-bottom:20px;scroll-margin-top:12px;}
+  .dim-title{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .dim-badge{flex:none;font-size:12px;font-weight:800;color:#fff;background:var(--brand);border-radius:8px;padding:5px 12px;letter-spacing:.5px;}
+  .dim-title b{font-size:16px;}
+  .dim-title span{font-size:12.5px;color:var(--ink-3);font-weight:500;}
+  .q-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;
+    box-shadow:0 1px 4px rgba(26,86,58,.04);}
+  .q-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;}
+  .q-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--gold-soft);color:var(--gold);
+    font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1px solid rgba(212,139,44,.25);}
+  .q-text{font-size:15.5px;color:var(--ink);line-height:1.6;padding-top:3px;}
+  .q-options{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  @media (max-width:560px){.q-options{grid-template-columns:1fr 1fr;} .q-options .radio-chip:last-child:nth-child(odd){grid-column:span 2;}}
+  .submit-zone{margin-top:22px;}
+  .err-tip{display:none;background:#FBE9E7;color:var(--danger);border:1px solid rgba(194,73,63,.25);
+    border-radius:10px;padding:11px 14px;font-size:13.5px;margin-bottom:12px;text-align:center;}
+
+  /* ===== 结果 ===== */
+  .result-hero{text-align:center;padding:30px 24px 26px;}
+  .score-ring{width:168px;height:168px;margin:14px auto 16px;position:relative;}
+  .score-ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+  .score-ring .track{fill:none;stroke:#E7ECE8;stroke-width:12;}
+  .score-ring .arc{fill:none;stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1s ease;}
+  .score-ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .score-ring .center b{font-size:44px;font-weight:800;line-height:1;color:var(--ink);}
+  .score-ring .center small{font-size:12px;color:var(--ink-3);margin-top:4px;}
+  .level-badge{display:inline-block;font-size:15px;font-weight:800;padding:8px 22px;border-radius:999px;letter-spacing:1px;}
+  .lv-ok{background:var(--brand-soft);color:var(--ok);border:1px solid rgba(46,125,84,.3);}
+  .lv-warn{background:var(--gold-soft);color:var(--warn);border:1px solid rgba(183,121,31,.3);}
+  .lv-high{background:#FBE9E7;color:var(--danger);border:1px solid rgba(194,73,63,.3);}
+  .result-sub{font-size:13.5px;color:var(--ink-2);margin-top:12px;}
+  .section{margin-top:22px;}
+  .section h3{font-size:15.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+  .section h3::before{content:"";width:4px;height:16px;background:var(--gold);border-radius:2px;}
+  .dim-bar{border:1px solid var(--line);border-radius:12px;padding:16px 16px 6px;margin-bottom:12px;background:var(--card);}
+  .dim-bar .drow{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .dim-bar .dname{font-size:14px;font-weight:700;}
+  .dim-bar .dscore{font-size:13px;color:var(--ink-2);}
+  .dim-bar .dscore b{font-size:17px;color:var(--brand);}
+  .dbar{height:10px;background:#E7ECE8;border-radius:99px;overflow:hidden;margin-bottom:14px;}
+  .dbar i{display:block;height:100%;width:0;border-radius:99px;transition:width 1s ease;}
+  .advice{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:14px;color:var(--ink);}
+  .advice b{color:var(--brand);}
+  .note-box{margin-top:22px;border:1px dashed rgba(212,139,44,.4);background:var(--gold-soft);border-radius:12px;padding:16px;font-size:13px;color:#7a5a1e;line-height:1.7;}
+  .result-actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;}
+  .result-actions .btn{flex:1;min-width:180px;}
+
+  /* ===== 底部声明 ===== */
+  .footer{margin-top:30px;text-align:center;font-size:12px;color:var(--ink-3);line-height:1.8;padding:0 10px;}
+  .footer .dot{display:inline-block;width:4px;height:4px;background:var(--gold);border-radius:50%;vertical-align:middle;margin:0 8px;}
+
+  /* ===== 步骤显隐 ===== */
+  .step{display:none;}
+  .step.active{display:block;}
+
+  /* ===== 确认模态 ===== */
+  .mask{position:fixed;inset:0;background:rgba(15,32,23,.45);backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .mask.show{display:flex;}
+  .dialog{background:#fff;border-radius:16px;max-width:400px;width:100%;padding:26px 24px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .25s ease both;}
+  @keyframes pop{from{opacity:0;transform:scale(.92);}to{opacity:1;transform:none;}}
+  .dialog .ico{width:52px;height:52px;border-radius:50%;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+  .dialog h3{font-size:18px;font-weight:800;margin-bottom:8px;}
+  .dialog p{font-size:14px;color:var(--ink-2);margin-bottom:18px;}
+  .dialog .row{display:flex;gap:10px;}
+  .dialog .btn{flex:1;padding:12px 10px;font-size:15px;}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:#1F2A24;color:#fff;
+    padding:12px 22px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:all .3s;z-index:99;max-width:88vw;text-align:center;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:520px){
+    body{padding:14px 12px 50px;font-size:15px;}
+    .card{padding:20px 16px;}
+    .hero h1{font-size:22px;}
+    .form-grid{grid-template-columns:1fr;}
+    .meta-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  }
+
+  /* ===== 十章报告样式 ===== */
+  .report-chapter{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 24px;margin-bottom:16px;box-shadow:0 1px 5px rgba(26,86,58,.05);
+  }
+  .report-chapter .ch-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;}
+  .report-chapter .ch-num{
+    flex:none;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;
+    font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 10px rgba(26,86,58,.25);
+  }
+  .report-chapter .ch-title{flex:1;padding-top:1px;}
+  .report-chapter .ch-title b{display:block;font-size:16px;font-weight:800;color:var(--ink);letter-spacing:.3px;}
+  .report-chapter .ch-title span{font-size:12.5px;color:var(--ink-3);font-weight:500;}
+  .report-chapter .ch-body{font-size:14px;color:var(--ink-2);line-height:1.85;}
+  .report-chapter .ch-body p{margin-bottom:10px;}
+  .report-chapter .ch-body b{color:var(--ink);font-weight:700;}
+  .ch-tag{
+    display:inline-block;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;margin-top:10px;
+  }
+  .tag-ok{background:var(--brand-soft);color:var(--ok);}
+  .tag-warn{background:var(--gold-soft);color:var(--warn);}
+  .tag-high{background:#FBE9E7;color:var(--danger);}
+  .tag-info{background:#E8F4FC;color:#1E6F9E;}
+  .tag-soft{background:var(--bg);color:var(--ink-2);border:1px solid var(--line);}
+  .highlight-list{list-style:none;padding:0;margin:12px 0 6px;}
+  .highlight-list li{padding:7px 0 7px 24px;position:relative;}
+  .highlight-list li::before{content:"◆";position:absolute;left:0;color:var(--gold);font-size:10px;top:9px;}
+  .result-overview{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 8px;}
+  .overview-item{background:var(--bg);border-radius:12px;padding:14px 8px;text-align:center;border:1px solid var(--line);}
+  .overview-item b{display:block;font-size:19px;color:var(--brand);margin-bottom:4px;}
+  .overview-item span{font-size:12px;color:var(--ink-2);}
+  .report-note{font-size:12.5px;color:var(--ink-3);background:var(--bg);border-left:3px solid var(--gold);padding:10px 14px;border-radius:0 10px 10px 0;margin-top:10px;}
+  .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
+  .plan-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;}
+  .plan-card b{display:block;font-size:13.5px;color:var(--brand);margin-bottom:6px;}
+  .plan-card span{font-size:13px;color:var(--ink-2);line-height:1.7;}
+  @media (max-width:560px){.result-overview{grid-template-columns:1fr 1fr;} .plan-grid{grid-template-columns:1fr;}}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- 顶部品牌 -->
+  <div class="topbar">
+    <div class="logo"><span>破茧</span></div>
+    <div>
+      <div class="brand-name">破茧而出 · 青少年生命成长营</div>
+      <div class="brand-sub">测评 · 营会 · 陪跑 三阶段成长闭环</div>
+    </div>
+  </div>
+
+  <!-- ============ 封面 ============ -->
+  <div class="step active fadein" id="step-cover">
+    <div class="card hero">
+      <div class="crown">◈</div>
+      <h1>青少年网络使用测评</h1>
+      <div class="en">Online Screening · Internet Use Self-Assessment</div>
+      <div class="rule">自研筛查工具 · 参考 IAT 维度结构</div>
+      <p class="desc">这份测评将帮助你更了解自己与网络相处的方式。请按真实感受作答，答案没有对错之分。</p>
+      <div class="meta-grid">
+        <div class="meta"><b>20</b><span>道题目</span></div>
+        <div class="meta"><b>≈15</b><span>分钟作答</span></div>
+        <div class="meta"><b>12-18</b><span>岁适用对象</span></div>
+        <div class="meta"><b>3</b><span>评估维度</span></div>
+      </div>
+      <div class="cta">
+        <button class="btn btn-primary btn-block" onclick="go('step-guide')">开始测评</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 指导语 ============ -->
+  <div class="step" id="step-guide">
+    <div class="card fadein">
+      <div class="step-head">
+        <div class="step-tag">填表说明</div>
+        <h2>作答前请先阅读</h2>
+      </div>
+      <div class="notice">亲爱的同学：下面有一些关于你平时使用网络（包括手机、电脑、平板等）情况的描述。请根据最近 6 个月的实际感受，选择最符合你情况的选项。</div>
+      <ol class="olist">
+        <li>每道题只能选择一个最符合你情况的答案；</li>
+        <li>请独立完成，不要与他人讨论或互相查看；</li>
+        <li>请根据第一反应作答，不要过多思考；</li>
+        <li>作答过程中如感到明显不适，可暂停并向老师或家长示意；</li>
+        <li>问卷结果严格保密，仅用于帮助你更好地了解自己。</li>
+      </ol>
+      <div class="lock-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8AA095" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <div>本测评结果严格保密，仅用于心理健康评估与成长指导。未经受测者（未成年人需监护人同意）书面许可，不会对外公开或转交第三方。</div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:24px;">
+        <button class="btn btn-ghost" style="flex:1" onclick="go('step-cover')">返回</button>
+        <button class="btn btn-primary" style="flex:2" onclick="go('step-info')">我已阅读，开始作答</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 基本信息 ============ -->
+  <div class="step" id="step-info">
+    <div class="card fadein">
+      <div class="step-head">
+        <div class="step-tag">基本信息</div>
+        <h2>请填写以下信息</h2>
+        <p>仅作测评数据记录使用，信息严格保密。</p>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>姓名 / 代号</label>
+          <input type="text" id="f-name" placeholder="可填写姓名或代号" maxlength="20">
+        </div>
+        <div class="field">
+          <label>年龄（岁）</label>
+          <input type="number" id="f-age" min="6" max="22" placeholder="如 14" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>性别</label>
+          <div class="radio-row" style="gap:8px;">
+            <label class="radio-chip" style="flex:1;">
+              <input type="radio" name="gender" value="男">
+              <span class="chip">男</span>
+            </label>
+            <label class="radio-chip" style="flex:1;">
+              <input type="radio" name="gender" value="女">
+              <span class="chip">女</span>
+            </label>
+          </div>
+        </div>
+        <div class="field">
+          <label>年级 / 学段</label>
+          <select id="f-grade">
+            <option value="">请选择</option>
+            <option>小学五六年级</option>
+            <option>初中一年级</option>
+            <option>初中二年级</option>
+            <option>初中三年级</option>
+            <option>高中一年级</option>
+            <option>高中二年级</option>
+            <option>高中三年级</option>
+            <option>其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-top:14px;">
+        <div class="field">
+          <label>施测日期</label>
+          <input type="text" id="f-date" readonly>
+        </div>
+        <div class="field">
+          <label>施测人 / 来源</label>
+          <input type="text" id="f-by" placeholder="如：破茧而出成长营" maxlength="20">
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:24px;">
+        <button class="btn btn-ghost" style="flex:1" onclick="go('step-guide')">返回</button>
+        <button class="btn btn-primary" style="flex:2" onclick="toQuiz()">下一步，开始答题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 答题 ============ -->
+  <div class="step" id="step-quiz">
+    <div class="progress-wrap">
+      <div class="progress-info"><span>测评进度</span><span>已答 <b id="pq-done">0</b> / 20 题</span></div>
+      <div class="bar"><i id="pq-bar"></i></div>
+    </div>
+    <div id="quiz-body"></div>
+    <div class="submit-zone">
+      <div class="err-tip" id="err-tip"></div>
+      <button class="btn btn-gold btn-block" onclick="openConfirm()">提交测评</button>
+    </div>
+  </div>
+
+  <!-- ============ 结果 ============ -->
+  <div class="step" id="step-result">
+    <div id="result-body"></div>
+    <div class="note-box" id="compliance-note"></div>
+    <div class="result-actions">
+      <button class="btn btn-primary" onclick="copyResult()">复制完整报告</button>
+      <button class="btn btn-ghost" onclick="resetAll()">重新测评</button>
+    </div>
+  </div>
+
+  <!-- 底部声明 -->
+  <div class="footer">
+    破茧而出 · 青少年生命成长营 <span class="dot"></span> 本工具为自研筛查工具<br>
+    结果仅供参考，不构成临床诊断依据
+  </div>
+</div>
+
+<!-- 确认模态 -->
+<div class="mask" id="mask">
+  <div class="dialog">
+    <div class="ico">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A563A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <h3>确认提交测评？</h3>
+    <p id="mask-msg">请确认已答完所有题目，提交后将生成测评结果。</p>
+    <div class="row">
+      <button class="btn btn-ghost" onclick="closeConfirm()">再检查一下</button>
+      <button class="btn btn-primary" onclick="submitQuiz()">确认提交</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 题目数据（与原量表一致） ================= */
+const DIMENSIONS = [
+  { key:"dep",   name:"网络依赖程度", range:[1,7],  full:35, desc:"对网络使用的渴望、优先性及失控感" },
+  { key:"wd",    name:"戒断反应",     range:[8,13], full:30, desc:"减少或停止上网时出现的情绪与躯体反应" },
+  { key:"impair",name:"功能损害",     range:[14,20],full:35, desc:"网络使用对学习、人际、生活功能的影响" }
+];
+
+const OPTIONS = [
+  { label:"从不", score:1 },
+  { label:"偶尔", score:2 },
+  { label:"有时", score:3 },
+  { label:"经常", score:4 },
+  { label:"总是", score:5 }
+];
+
+const QUESTIONS = [
+  ["dep",   1,  "我发现自己上网的时间常常比原本打算的要长。"],
+  ["dep",   2,  "我会因为心里惦记着上网，而很难专心做手头的事。"],
+  ["dep",   3,  "比起现实中的活动，我更愿意把时间花在网络上。"],
+  ["dep",   4,  "如果有一段时间没上网，我会忍不住想去查看消息或动态。"],
+  ["dep",   5,  "我觉得自己很难主动控制上网的时长。"],
+  ["dep",   6,  "就算没什么要紧的事，我也习惯性地会打开手机或电脑刷一刷。"],
+  ["dep",   7,  "当不能上网时，我会觉得时间过得很慢、很无聊。"],
+  ["wd",    8,  "如果一天不能上网，我会感到心烦、坐立不安。"],
+  ["wd",    9,  "不能上网的时候，我会变得容易发脾气或情绪低落。"],
+  ["wd",   10,  "下线以后，我还会一直惦记着刚才在网上看到的内容。"],
+  ["wd",   11,  "我会在现实生活中也想起网上的事，难以抽离。"],
+  ["wd",   12,  "当我上网被突然打断时，会感到明显的不舒服。"],
+  ["wd",   13,  "为了能继续上网，我宁可减少睡觉或吃饭的时间。"],
+  ["impair",14, "因为上网，我的作业或复习常常被耽误。"],
+  ["impair",15, "因为上网，我和家人说话、相处的时间变少了。"],
+  ["impair",16, "因为长时间上网，我的视力或睡眠受到了影响。"],
+  ["impair",17, "我曾因为上网而错过原本答应别人的事。"],
+  ["impair",18, "为了减少上网时间，我尝试过但很难做到。"],
+  ["impair",19, "周围的人（家人/老师）说过我上网太多了。"],
+  ["impair",20, "我会向别人隐瞒自己实际花了多少时间上网。"]
+];
+
+const LEVELS = [
+  { name:"正常水平", range:[20,39], cls:"lv-ok",   color:"#2E7D54",
+    advice:"你的网络使用处于可控范围，未对生活、学习造成明显影响。建议保持健康的上网习惯，合理安排学习与娱乐时间，并继续关注自己的使用感受。" },
+  { name:"轻度问题", range:[40,59], cls:"lv-warn", color:"#B7791F",
+    advice:"你的网络使用已出现一定程度的依赖倾向，可能存在时间管理困难。建议进行网络使用习惯引导，尝试设定每日上网时长，多安排线下活动；必要时可开展个别访谈，与老师或家长坦诚沟通。" },
+  { name:"中重度问题", range:[60,100], cls:"lv-high", color:"#C2493F",
+    advice:"网络依赖、戒断反应或功能损害较为明显，可能已影响学习、人际或情绪。请重视这一信号，及时与信任的家人、老师沟通，并建议转介具备资质的心理咨询或医疗机构进行进一步评估与干预。" }
+];
+
+/* ================= 状态 ================= */
+const answers = {};      // 题号 -> 分值
+let resultData = null;
+
+/* ================= 渲染答题区 ================= */
+function renderQuiz(){
+  const box = document.getElementById("quiz-body");
+  let html = "";
+  DIMENSIONS.forEach(dim=>{
+    const qs = QUESTIONS.filter(q=>q[0]===dim.key);
+    html += `<div class="dim-block" id="dim-${dim.key}">
+      <div class="dim-title">
+        <span class="dim-badge">${dim.name}</span>
+        <b>第 ${dim.range[0]}–${dim.range[1]} 题</b>
+        <span>${dim.desc}</span>
+      </div>`;
+    qs.forEach(q=>{
+      const [key,no,text] = q;
+      html += `<div class="q-card">
+        <div class="q-head">
+          <div class="q-num">${no}</div>
+          <div class="q-text">${text}</div>
+        </div>
+        <div class="q-options">`;
+      OPTIONS.forEach((op,i)=>{
+        const val = op.score;
+        const id = `q${no}_${val}`;
+        html += `<label class="radio-chip" data-q="${no}" data-v="${val}">
+          <input type="radio" name="q${no}" value="${val}" id="${id}"
+            onchange="mark(${no},${val})">
+          <span class="chip">${op.label}<small>${val} 分</small></span>
+        </label>`;
+      });
+      html += `</div></div>`;
+    });
+    html += `</div>`;
+  });
+  box.innerHTML = html;
+}
+
+function mark(no, val){
+  answers[no] = val;
+  const cards = document.querySelectorAll(`.radio-chip[data-q="${no}"]`);
+  cards.forEach(c=>c.classList.toggle("picked", +c.dataset.v===val));
+  updateProgress();
+}
+
+function updateProgress(){
+  const done = Object.keys(answers).length;
+  document.getElementById("pq-done").textContent = done;
+  document.getElementById("pq-bar").style.width = (done/20*100)+"%";
+}
+
+/* ================= 页面导航 ================= */
+function go(id){
+  document.querySelectorAll(".step").forEach(s=>s.classList.remove("active"));
+  const el = document.getElementById(id);
+  el.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(id==="step-quiz"){ setTimeout(()=>scrollToFirstUnanswered(),60); }
+}
+
+function toQuiz(){
+  const age = +document.getElementById("f-age").value;
+  if(age && (age<6 || age>22)){ toast("请输入 6–22 之间的年龄"); return; }
+  if(!document.querySelector('input[name="gender"]:checked')){
+    document.querySelector('input[name="gender"]')?.focus();
+    toast("请选择性别"); return;
+  }
+  if(!document.getElementById("f-grade").value){ toast("请选择年级 / 学段"); return; }
+  if(!document.getElementById("f-date").value){
+    document.getElementById("f-date").value = fmtDate(new Date());
+  }
+  go("step-quiz");
+  if(JSON.stringify(answers)==="{}") renderQuiz();
+  updateProgress();
+}
+
+function scrollToFirstUnanswered(){
+  const un = [...document.querySelectorAll(".radio-chip")].filter(c=>{
+    const no = c.dataset.q; return !answers[no];
+  })[0];
+  if(un) un.closest(".q-card").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+/* ================= 提交 ================= */
+function openConfirm(){
+  const missing = QUESTIONS.filter(q=>!answers[q[1]]).map(q=>q[1]);
+  const err = document.getElementById("err-tip");
+  if(missing.length){
+    err.style.display="block";
+    err.textContent = `还有 ${missing.length} 题未作答（第 ${missing.join("、")} 题），请完成后再提交。`;
+    scrollToFirstUnanswered();
+    return;
+  }
+  err.style.display="none";
+  document.getElementById("mask-msg").textContent = "你已完成全部 20 题，提交后将立即生成测评结果。";
+  document.getElementById("mask").classList.add("show");
+}
+function closeConfirm(){ document.getElementById("mask").classList.remove("show"); }
+
+function submitQuiz(){
+  closeConfirm();
+  const dims = {};
+  DIMENSIONS.forEach(d=>{ dims[d.key] = QUESTIONS.filter(q=>q[0]===d.key).reduce((s,q)=>s+answers[q[1]],0); });
+  const total = QUESTIONS.reduce((s,q)=>s+answers[q[1]],0);
+  const lv = LEVELS.find(l=>total>=l.range[0] && total<=l.range[1]) || LEVELS[LEVELS.length-1];
+  resultData = { dims, total, level:lv };
+  renderResult();
+  go("step-result");
+  submitToBackend(buildReportPayload());
+}
+
+/* ================= 报告引擎：十章结构 ================= */
+function getInfo(){
+  return {
+    name: (document.getElementById("f-name").value||"").trim() || "未填写",
+    gender: (document.querySelector('input[name="gender"]:checked')||{}).value || "—",
+    age: document.getElementById("f-age").value || "—",
+    grade: document.getElementById("f-grade").value || "—",
+    date: document.getElementById("f-date").value || "—",
+    by: (document.getElementById("f-by").value||"").trim() || "—"
+  };
+}
+
+function pct(score, full){ return Math.round(score/full*100); }
+
+function avg(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length; }
+
+function generateReport(dims, total, level, info){
+  const dimOrder = DIMENSIONS.slice().sort((a,b)=>pct(dims[b.key],b.full)-pct(dims[a.key],a.full));
+  const topDim = dimOrder[0];
+  const wdPct = pct(dims.wd, 30);
+  const impairPct = pct(dims.impair, 35);
+
+  // 心理健康风险（基于戒断反应与功能损害中的睡眠/情绪条目推断）
+  let mentalRisk, mentalLabel, mentalColor;
+  if(wdPct >= 60 || impairPct >= 60){
+    mentalRisk = "高"; mentalLabel = "高风险"; mentalColor = "tag-high";
+  }else if(wdPct >= 40 || impairPct >= 40){
+    mentalRisk = "中"; mentalLabel = "中风险"; mentalColor = "tag-warn";
+  }else{
+    mentalRisk = "低"; mentalLabel = "低风险"; mentalColor = "tag-ok";
+  }
+
+  // 学习状态（基于 Q14, Q17, Q18）
+  const learnQs = [14,17,18];
+  const learnAvg = avg(learnQs.map(n=>answers[n]||1));
+  let learnLevel = learnAvg < 2.4 ? "影响较小" : (learnAvg < 3.6 ? "中度影响" : "影响较明显");
+
+  // 家庭功能推断（基于 Q15, Q19）
+  const familyQs = [15,19];
+  const familyAvg = avg(familyQs.map(n=>answers[n]||1));
+  let familyLevel = familyAvg < 2.4 ? "沟通基本顺畅" : (familyAvg < 3.6 ? "沟通需要关注" : "沟通明显受阻");
+
+  // 亲子关系推断（基于 Q15, Q19）
+  let relationLevel = familyAvg < 2.4 ? "连接较好" : (familyAvg < 3.6 ? "连接松动" : "连接紧张");
+
+  // 优势资源（得分<=2 的条目）
+  const strengths = QUESTIONS.filter(q=>answers[q[1]] && answers[q[1]] <= 2).map(q=>q[2]);
+
+  // 干预重点标签
+  const focusMap = {
+    dep: "控制上网时长与使用冲动",
+    wd: "管理离线情绪与替代活动",
+    impair: "修复学习、人际与生活功能"
+  };
+
+  // 营会班级与周期建议
+  let campClass, campCycle, focusAreas, needReferral;
+  if(level.name === "正常水平"){
+    campClass = "成长预备班 / 公开营"; campCycle = "3 天体验 + 1 个月线上陪伴";
+    focusAreas = "巩固健康习惯、预防网络依赖、发展线下兴趣"; needReferral = false;
+  }else if(level.name === "轻度问题"){
+    campClass = "网络素养工作坊"; campCycle = "5 天 4 夜营会 + 3 个月家庭陪跑";
+    focusAreas = "时间管理训练、家庭沟通、学习目标重建"; needReferral = false;
+  }else{
+    campClass = "深度支持班（小班制）"; campCycle = "5 天 4 夜封闭式营会 + 6 个月一对一陪跑";
+    focusAreas = "网络依赖干预、情绪调节、家庭系统修复、学业功能恢复"; needReferral = true;
+  }
+
+  // 转介资源
+  const referral = needReferral || mentalRisk === "高" ?
+    "建议尽快联系具备资质的心理咨询中心或儿童青少年精神科门诊进行进一步评估与干预。可优先选择当地三甲医院心理科、精神卫生中心青少年门诊，或具有注册心理师资质的专业机构。" :
+    "当前暂无需医疗转介，但建议持续观察，必要时预约心理咨询师进行 1-2 次评估性访谈。";
+
+  const chapters = [
+    {
+      no:"一", title:"基本信息与问题概述", subtitle:"来访原因、核心问题描述、家庭背景概览",
+      html:`
+        <p>受测者：<b>${info.name}</b>，${info.gender}，${info.age} 岁，${info.grade}。施测日期：${info.date}，施测来源：${info.by}。</p>
+        <p>本次测评聚焦「网络使用与依赖」相关信号。根据 20 题自评结果，当前最突出的领域为 <b>${topDim.name}</b>（得分 ${dims[topDim.key]}/${topDim.full}，占该维度满分的 ${pct(dims[topDim.key],topDim.full)}%），是需要优先关注的方向。</p>
+        <div class="result-overview">
+          <div class="overview-item"><b>${dims.dep}</b><span>网络依赖程度</span></div>
+          <div class="overview-item"><b>${dims.wd}</b><span>戒断反应</span></div>
+          <div class="overview-item"><b>${dims.impair}</b><span>功能损害</span></div>
+        </div>
+        <span class="ch-tag ${level.cls==='lv-high'?'tag-high':(level.cls==='lv-warn'?'tag-warn':'tag-ok')}">问题优先级：${topDim.name} ＞ ${dimOrder[1].name} ＞ ${dimOrder[2].name}</span>
+      `
+    },
+    {
+      no:"二", title:"心理健康评估", subtitle:"情绪状态、焦虑/抑郁风险等级、心理韧性评估",
+      html:`
+        <p>本章节基于「戒断反应」与「功能损害」维度中涉及情绪、睡眠、躯体状态的条目进行推断，<b>并非临床心理测评</b>。</p>
+        <p>评估结果显示，当前情绪与身心反应风险等级为 <b>${mentalLabel}</b>。当不能上网或被中断时，${wdPct>=60?'个体容易出现明显的心烦、易怒、情绪低落，甚至伴随睡眠或饮食节律紊乱，需要高度重视。':(wdPct>=40?'个体可能出现一定程度的心烦、坐立不安或情绪起伏，建议通过替代活动与情绪调节练习加以改善。':'个体一般能够较好地调节离线状态带来的不适，情绪稳定性较好。')}</p>
+        <span class="ch-tag ${mentalColor}">风险等级：${mentalRisk === "高" ? "高（建议专业评估）" : (mentalRisk === "中" ? "中（需关注）" : "低")}</span>
+      `
+    },
+    {
+      no:"三", title:"网络使用与依赖评估", subtitle:"使用时长、依赖程度、主要沉迷类型分析",
+      html:`
+        <p>依据 IAT 修订版三维度结构，对网络依赖程度、戒断反应、功能损害进行综合评估。</p>
+        ${DIMENSIONS.map(d=>{
+          const s=dims[d.key], p=pct(s,d.full);
+          return `<div class="dim-bar" style="margin-bottom:10px;">
+            <div class="drow"><span class="dname">${d.name}</span><span class="dscore">得分 <b>${s}</b> / ${d.full}（${p}%）</span></div>
+            <div class="dbar"><i style="width:${p}%;background:${d.key==='impair'?'var(--gold)':'var(--brand-2)'}"></i></div>
+          </div>`;
+        }).join("")}
+        <p style="margin-top:12px;">总体判断：<b>${level.name}</b>。${level.name==='正常水平'?'网络使用处于可控范围，未对生活功能造成明显影响。':(level.name==='轻度问题'?'已出现一定程度的依赖倾向，建议尽早进行网络使用习惯引导。':'依赖、戒断或功能损害信号明显，需要系统性的支持与干预。')}</p>
+        <span class="ch-tag tag-info">干预重点：${focusMap[topDim.key]}</span>
+      `
+    },
+    {
+      no:"四", title:"学习状态与动机分析", subtitle:"学习态度、动机水平、学业自我效能感",
+      html:`
+        <p>本章节依据与学业功能相关的题目（作业被耽误、错过约定、尝试减少但难以做到等）进行推断。</p>
+        <p>当前网络使用对学习的干扰程度评估为：<b>${learnLevel}</b>。${learnAvg>=3.6?'网络使用已明显挤占学习与复习时间，学业自我效能感可能受损，需要协助其重建学习目标与时间管理策略。':(learnAvg>=2.4?'网络使用对学习安排存在一定干扰，但尚未完全失控，可通过目标拆解与习惯培养加以改善。':'网络使用对学习的干扰较小，学习动机与自我效能感相对保持稳定。')}</p>
+        <ul class="highlight-list">
+          <li>优先改善：建立学习与上网的物理边界（如学习时段手机交由监护人保管）。</li>
+          <li>动机激活：从「减少上网」转为「增加线下成就感活动」，提升内在动机。</li>
+          <li>家校协同：建议家长与老师同步关注点，避免单方面施压。</li>
+        </ul>
+        <span class="ch-tag ${learnAvg>=3.6?'tag-high':(learnAvg>=2.4?'tag-warn':'tag-ok')}">学习力提升方向：${learnAvg>=3.6?'学业功能恢复 + 时间管理' : (learnAvg>=2.4?'目标拆解 + 习惯培养' : '保持节奏 + 预防风险')}</span>
+      `
+    },
+    {
+      no:"五", title:"家庭功能评估", subtitle:"家庭沟通模式、角色分工、情感表达方式",
+      html:`
+        <p class="report-note">提示：本量表未直接测量家庭功能，以下分析基于「网络使用是否减少家人相处时间」「家人是否反馈上网过多」等条目推断，供参考。</p>
+        <p>家庭沟通功能评估为：<b>${familyLevel}</b>。${familyAvg>=3.6?'家庭内部围绕网络使用的冲突较频繁，亲子之间可能陷入「管制—对抗」的循环，需要调整沟通策略与家庭规则。':(familyAvg>=2.4?'家庭沟通存在一定张力，网络使用成为需要协商的议题，建议建立共同约定的屏幕时间规则。':'家庭沟通基本顺畅，网络使用尚未成为核心冲突点，可继续保持开放对话。')}</p>
+        <ul class="highlight-list">
+          <li>建议全家共同参与一次「屏幕时间家庭会议」，由孩子参与规则制定。</li>
+          <li>区分「监督」与「陪伴」：减少监控式语言，增加共同活动（做饭、运动、散步）。</li>
+          <li>关注父母自身的网络使用示范，家庭规则需统一、稳定、可执行。</li>
+        </ul>
+        <span class="ch-tag ${familyAvg>=3.6?'tag-high':(familyAvg>=2.4?'tag-warn':'tag-ok')}">家庭系统优化建议：${familyAvg>=3.6?'从冲突管控转向关系修复' : (familyAvg>=2.4?'建立共同屏幕规则' : '维持开放沟通')}</span>
+      `
+    },
+    {
+      no:"六", title:"亲子关系画像", subtitle:"亲子互动质量、冲突模式、情感连接度",
+      html:`
+        <p class="report-note">提示：本量表未直接测量亲子关系，以下画像基于网络使用相关条目的间接信号推断。</p>
+        <p>亲子情感连接度评估为：<b>${relationLevel}</b>。${relationLevel==='连接紧张'?'网络问题容易成为亲子冲突的导火索，孩子可能感受到被否定或不被理解，关系修复应优先于行为矫正。':(relationLevel==='连接松动'?'亲子之间仍有情感基础，但日常互动质量有待提升，建议增加非评价性共处时间。':'亲子之间保持较好的信任与连接，可在此基础上共同面对网络使用议题。')}</p>
+        <ul class="highlight-list">
+          <li>关系修复切入点：先处理情绪，再处理行为；先连接，后纠正。</li>
+          <li>每天安排 15 分钟「无屏幕亲子时间」，不谈学习和手机，只聊孩子感兴趣的话题。</li>
+          <li>避免将「上网」等同于「堕落」，把行为与孩子的人格分开评价。</li>
+        </ul>
+        <span class="ch-tag ${relationLevel==='连接紧张'?'tag-high':(relationLevel==='连接松动'?'tag-warn':'tag-ok')}">关系修复切入点：${relationLevel==='连接紧张'?'情绪连接优先于行为管控' : (relationLevel==='连接松动'?'增加非评价性共处时间' : '维持信任共同协商')}</span>
+      `
+    },
+    {
+      no:"七", title:"青少年优势与资源盘点", subtitle:"性格优势、兴趣特长、支持系统梳理",
+      html:`
+        <p>测评不仅呈现风险信号，也反映受测者已具备的自我调节资源。以下是在作答中表现出的优势领域：</p>
+        ${strengths.length ?
+          `<ul class="highlight-list">${strengths.map(s=>`<li>${s.replace(/。$/,'')}</li>`).join("")}</ul>` :
+          `<p>本次作答中未发现显著低分条目，说明网络使用相关困扰分布较广，建议结合访谈进一步挖掘其兴趣、人际、学业等方面的积极资源。</p>`
+        }
+        <p style="margin-top:10px;"><b>支持系统建议：</b>列出 2-3 位受测者愿意倾诉的对象（家人、老师、朋友、教练等），明确在遇到诱惑或情绪困扰时可寻求的支持路径。</p>
+        <span class="ch-tag tag-info">优势发展方向：把「能控制的时刻」扩展为「可控的日常节奏」</span>
+      `
+    },
+    {
+      no:"八", title:"综合评估结论", subtitle:"核心问题、成因分析、关键影响因素",
+      html:`
+        <p>综合 20 题测评结果，受测者当前网络使用筛查等级为 <b>${level.name}</b>（总分 ${total}/100）。</p>
+        <p><b>核心问题：</b>${topDim.name}是当前最突出的信号，表现为${topDim.key==='dep'?'对网络使用的渴望与失控感明显':(topDim.key==='wd'?'离线时情绪与躯体反应较强烈':'网络使用已对现实功能造成明显影响')}。</p>
+        <p><b>关键影响因素：</b>${level.name==='中重度问题'?'网络依赖、情绪调节困难、家庭沟通张力与现实成就感不足可能相互强化，形成恶性循环。':(level.name==='轻度问题'?'网络使用习惯尚未固化，主要受时间管理能力与现实活动吸引力不足影响，干预窗口期良好。':'网络使用处于健康范围，核心任务是维持现状并增强现实生活中的意义感与连接感。')}</p>
+        <span class="ch-tag ${level.cls==='lv-high'?'tag-high':(level.cls==='lv-warn'?'tag-warn':'tag-ok')}">严重程度：${level.name}${level.name==='中重度问题'?'（需系统干预）':(level.name==='轻度问题'?'（需关注与引导）':'（健康范围）')}</span>
+      `
+    },
+    {
+      no:"九", title:"个性化干预方案建议", subtitle:"推荐营会班级 + 陪跑周期 + 重点关注领域",
+      html:`
+        <p>基于测评等级，给出以下分层干预建议（仅供参考，具体方案需结合面谈及家庭访谈）：</p>
+        <div class="plan-grid">
+          <div class="plan-card"><b>推荐营会班级</b><span>${campClass}</span></div>
+          <div class="plan-card"><b>建议陪跑周期</b><span>${campCycle}</span></div>
+          <div class="plan-card"><b>重点关注领域</b><span>${focusAreas}</span></div>
+          <div class="plan-card"><b>近期小目标</b><span>每周共同商定 1-2 个可执行的网络使用规则，并给予正向反馈。</span></div>
+        </div>
+        <ul class="highlight-list" style="margin-top:14px;">
+          <li>营会阶段：通过团体活动、户外体验、情绪管理工作坊重建现实连接与自我价值感。</li>
+          <li>陪跑阶段：以家庭为单位进行定期回访，协助家长调整沟通模式，巩固新习惯。</li>
+          <li>持续关注：每周记录屏幕使用时间、情绪波动事件与亲子冲突次数，动态调整方案。</li>
+        </ul>
+        <span class="ch-tag tag-info">定制化干预路径：${campClass} + ${campCycle}</span>
+      `
+    },
+    {
+      no:"十", title:"预警与转介建议", subtitle:"如需医疗/精神科介入的转介指引与资源",
+      html:`
+        <p>${referral}</p>
+        ${needReferral || mentalRisk === "高" ? `
+        <ul class="highlight-list">
+          <li>优先预约当地三甲医院儿童青少年心理科 / 精神卫生中心门诊。</li>
+          <li>可联系中国心理学会注册系统、当地卫健委公布的心理援助热线获取转介信息。</li>
+          <li>若出现自伤、自杀意念或严重情绪崩溃，请立即前往急诊或拨打 120 / 心理危机干预热线。</li>
+        </ul>
+        <span class="ch-tag tag-high">预警：建议尽快进行专业评估</span>
+        ` : `
+        <ul class="highlight-list">
+          <li>保持现有支持系统，定期复评（建议 4-6 周后重测）。</li>
+          <li>如出现情绪持续低落、睡眠严重紊乱、学业明显下滑，再考虑转介。</li>
+          <li>心理援助热线可在情绪困扰时提供即时支持。</li>
+        </ul>
+        <span class="ch-tag tag-ok">预警：当前无需紧急转介</span>
+        `}
+      `
+    }
+  ];
+
+  return { chapters, mentalRisk, topDim, learnLevel, familyLevel, relationLevel, strengths, campClass, campCycle, focusAreas, needReferral };
+}
+
+/* ================= 结果渲染 ================= */
+function renderResult(){
+  const { dims, total, level } = resultData;
+  const info = getInfo();
+  const report = generateReport(dims, total, level, info);
+  resultData.report = report;
+  const R = 72, C = 2*Math.PI*R;
+  const frac = (total-20)/80;
+  const arc = C*(1-frac);
+  const body = document.getElementById("result-body");
+  body.className="";
+  body.innerHTML = `
+    <div class="card result-hero fadein">
+      <div class="step-tag" style="margin-bottom:8px;">测评完成</div>
+      <h2 style="font-size:21px;font-weight:800;">青少年网络使用综合报告</h2>
+      <div class="score-ring">
+        <svg viewBox="0 0 168 168">
+          <circle class="track" cx="84" cy="84" r="${R}"/>
+          <circle class="arc" cx="84" cy="84" r="${R}"
+            stroke="${level.color}" stroke-dasharray="${C}" stroke-dashoffset="${C}" id="score-arc"/>
+        </svg>
+        <div class="center"><b id="score-num">${total}</b><small>总分 / 100</small></div>
+      </div>
+      <div class="level-badge ${level.cls}">${level.name}</div>
+      <p class="result-sub">以下报告共十章 · 请结合专业人员的解读参考</p>
+    </div>
+
+    <div class="fadein" style="animation-delay:.1s;">
+      ${report.chapters.map((ch,i)=>`
+        <div class="report-chapter">
+          <div class="ch-head">
+            <div class="ch-num">${ch.no}</div>
+            <div class="ch-title"><b>${ch.title}</b><span>${ch.subtitle}</span></div>
+          </div>
+          <div class="ch-body">${ch.html}</div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{
+      const a = document.getElementById("score-arc");
+      if(a) a.style.strokeDashoffset = arc;
+    },120);
+  });
+}
+
+function fmtInfo(){
+  const i = getInfo();
+  return `受测者：${i.name}　性别：${i.gender}　年龄：${i.age} 岁<br>年级 / 学段：${i.grade}<br>施测日期：${i.date}　施测人：${i.by}`;
+}
+
+/* ================= 复制结果 ================= */
+function copyResult(){
+  if(!resultData || !resultData.report) return;
+  const { dims, total, level, report } = resultData;
+  const i = getInfo();
+  const lines = [
+    "【青少年网络使用测评 · 综合报告】",
+    `受测者：${i.name}  性别：${i.gender}  年龄：${i.age}  年级：${i.grade}`,
+    `施测日期：${i.date}  施测人：${i.by}`,
+    "",
+    "【总分与等级】",
+    `总分：${total}/100  等级：${level.name}`,
+    "",
+    "【三维度得分】",
+    ...DIMENSIONS.map(d=>`${d.name}：${dims[d.key]}/${d.full}`),
+    "",
+    "【十章报告摘要】"
+  ];
+  report.chapters.forEach(ch=>{
+    const clean = ch.html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+    lines.push(`${ch.no}、${ch.title}：${clean.substring(0,120)}${clean.length>120?'...':''}`);
+  });
+  lines.push("");
+  lines.push("注：本结果由自研筛查工具生成，仅供参考，不构成临床诊断依据。如需专业帮助，请联系具备资质的心理咨询或医疗机构。");
+  const txt = lines.join("\n");
+  const done = ()=> toast("测评报告已复制，可粘贴发送给对方");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt,done));
+  } else {
+    fallbackCopy(txt,done);
+  }
+}
+function copyResult(){
+  if(!resultData) return;
+  const { dims, total, level } = resultData;
+  const txt = [
+    "【青少年网络使用测评 · 结果记录】",
+    fmtInfo().replace(/<br>/g,"\n"),
+    "",
+    "各维度得分：",
+    DIMENSIONS.map(d=>`　${d.name}：${dims[d.key]} / ${d.full}`).join("\n"),
+    "",
+    `总分：${total} / 100`,
+    `等级：${level.name}`,
+    "",
+    `建议：${level.advice}`,
+    "",
+    "注：本结果由自研筛查工具生成，仅供参考，不构成临床诊断依据。"
+  ].join("\n");
+  const done = ()=>{
+    toast("测评结果已复制，可粘贴发送给对方");
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt,done));
+  } else {
+    fallbackCopy(txt,done);
+  }
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){ toast("复制失败，请长按手动复制"); }
+  document.body.removeChild(ta);
+}
+
+/* ================= 重置 ================= */
+function resetAll(){
+  Object.keys(answers).forEach(k=>delete answers[k]);
+  resultData = null;
+  document.querySelectorAll('input[type="radio"]').forEach(i=>{ i.checked=false; });
+  document.querySelectorAll(".radio-chip").forEach(c=>c.classList.remove("picked"));
+  updateProgress();
+  go("step-cover");
+  window.scrollTo({top:0});
+}
+
+/* ================= 提交到后台 ================= */
+function buildReportPayload(){
+  const info = getInfo();
+  const { dims, total, level } = resultData;
+  const reportText = resultData.report ? resultData.report.chapters.map(ch=>{
+    return `${ch.no}、${ch.title}\n${ch.html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}`;
+  }).join("\n\n") : "";
+  return { info, answers: {...answers}, dims, total, level: level.name, reportText, submittedAt: new Date().toISOString() };
+}
+
+function submitToBackend(payload){
+  if(!payload || !payload.total) return;
+  fetch("/api/submit",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(payload)
+  }).then(r=>{ if(!r.ok) throw new Error("status "+r.status);
+    toast("已提交至后台，可在管理端查看报告"); })
+  .catch(e=>{ console.warn("后台提交失败",e); toast("后台提交失败，请截图保存结果"); });
+}
+
+/* ================= 工具 ================= */
+function fmtDate(d){
+  return `${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`;
+}
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+/* ================= 初始化 ================= */
+(function init(){
+  const d = document.getElementById("f-date");
+  d.value = fmtDate(new Date());
+  // 合规声明
+  document.getElementById("compliance-note").innerHTML =
+    "<b>重要提示：</b>本测评由「破茧而出 · 青少年生命成长营」项目组编制的自研筛查工具，未经过大规模常模抽样与正式信效度检验，结果仅用于发现需要关注的信号，不能替代专业心理评估。当结果显示中重度问题或需要帮助时，请及时转介具备资质的心理咨询或医疗机构。";
+})();
+</script>
+</body>
+</html>
